@@ -25,7 +25,7 @@ export function DashboardCharts({ trend, reportStatuses, totalReports }: Props) 
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0"/>
             <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: "#94A3B8", fontSize: 11 }}/>
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "#94A3B8", fontSize: 11 }}/>
-            <Tooltip contentStyle={tooltipStyle}/>
+            <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(148, 163, 184, 0.08)" }}/>
             <Bar dataKey="total" name="Laporan" fill="#0284C7" radius={[6, 6, 0, 0]} maxBarSize={42} isAnimationActive={false}/>
           </BarChart>
         </ResponsiveContainer>

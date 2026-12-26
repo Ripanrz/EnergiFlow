@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { canReadReport, canTransitionReport } from "@/lib/policies";
+import { canReadReport, canTransitionReport, canUpdateReportStatus, isReportStatus } from "@/lib/policies";
 import { reportTransitionSchema } from "@/lib/validators";
 import { jsonError } from "@/lib/http";
 
@@ -24,15 +24,21 @@ export async function GET(_req: NextRequest, ctx: Context) {
 export async function PATCH(request: NextRequest, ctx: Context) {
   const user = await getCurrentUser();
   if (!user) return jsonError("Silakan masuk terlebih dahulu.", 401);
-  if (!["ADMIN", "AUDITOR"].includes(user.role)) return jsonError("Operator tidak memiliki izin mengubah status tiket.", 403);
+  const actorId = user.id;
+  const actorName = user.fullName;
   const { id } = await ctx.params;
   const parsed = reportTransitionSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Transisi status tidak valid.", 422, parsed.error.flatten());
   if (parsed.data.status === "CLOSED" && !parsed.data.resolutionNote?.trim()) return jsonError("Catatan penutupan wajib diisi sebelum tiket ditutup.", 422);
+  const resolutionNote = parsed.data.resolutionNote?.trim() || null;
 
   const result = await db.$transaction(async (tx) => {
     const current = await tx.inspectionReport.findUnique({ where: { id } });
     if (!current) return { error: "Tiket tidak ditemukan.", status: 404 as const };
+    if (!canUpdateReportStatus(user.role, user.id, current.createdById)) {
+      return { error: "Anda tidak memiliki izin mengubah status tiket ini.", status: 403 as const };
+    }
+    if (!isReportStatus(current.status)) return { error: "Status tiket saat ini tidak valid.", status: 409 as const };
     if (!canTransitionReport(current.status, parsed.data.status)) {
       return { error: `Transisi ${current.status.replaceAll("_", " ")} ke ${parsed.data.status.replaceAll("_", " ")} tidak diizinkan.`, status: 409 as const };
     }
@@ -40,16 +46,17 @@ export async function PATCH(request: NextRequest, ctx: Context) {
       where: { id, status: current.status },
       data: {
         status: parsed.data.status,
-        ...(parsed.data.resolutionNote ? { resolutionNote: parsed.data.resolutionNote } : {}),
+        ...(resolutionNote ? { resolutionNote } : {}),
         ...(parsed.data.status === "CLOSED" ? { closedAt: new Date() } : {}),
       },
     });
     if (changed.count !== 1) return { error: "Tiket baru saja diperbarui pengguna lain. Muat ulang dan coba kembali.", status: 409 as const };
     const report = await tx.inspectionReport.findUniqueOrThrow({ where: { id } });
-    const description = `Status tiket ${report.ticketCode} diubah dari ${current.status.replaceAll("_", " ")} menjadi ${report.status.replaceAll("_", " ")}.${parsed.data.resolutionNote ? ` Catatan: ${parsed.data.resolutionNote}` : ""}`;
-    await tx.auditLog.create({ data: { actorId: user.id, reportId: report.id, entityType: "REPORT", entityId: report.id, action: `STATUS_${report.status}`, description, metadata: JSON.stringify({ from: current.status, to: report.status }) } });
+    const nextStatus = parsed.data.status;
+    const description = `Status tiket ${report.ticketCode} diubah oleh ${actorName} dari ${current.status.replaceAll("_", " ")} menjadi ${nextStatus.replaceAll("_", " ")}.${resolutionNote ? ` Catatan: ${resolutionNote}` : ""}`;
+    await tx.auditLog.create({ data: { actorId, reportId: report.id, entityType: "REPORT", entityId: report.id, action: `STATUS_${nextStatus}`, description, metadata: JSON.stringify({ from: current.status, to: nextStatus, note: resolutionNote }) } });
     return { report };
   });
-  if ("error" in result) return jsonError(result.error, result.status);
+  if ("error" in result && result.error) return jsonError(result.error, result.status);
   return NextResponse.json({ report: result.report });
 }

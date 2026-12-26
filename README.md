@@ -12,7 +12,7 @@
 - Dashboard KPI, tren laporan enam bulan, distribusi status, dan aktivitas terbaru. Data laporan pada dashboard Operator dibatasi pada tiket miliknya.
 - Asset registry: pencarian, filter, pagination, detail aset, jadwal inspeksi, riwayat tiket, tambah/edit, dan soft-delete/arsip (Admin).
 - Field inspection ticket: form laporan, kategori, lokasi, prioritas, relasi aset, unggah foto, dan pratinjau.
-- Workflow status: `OPEN → IN_REVIEW → RESOLVED → CLOSED`; tiket `CLOSED` bersifat final. Status hanya dapat diubah Admin/Auditor dan catatan penutupan wajib diisi.
+- Workflow status: `OPEN → IN_REVIEW → RESOLVED → CLOSED`; tiket `CLOSED` bersifat final. Semua peran dapat mengubah status tiket yang dapat mereka akses; Operator dibatasi pada tiket miliknya dan catatan penutupan wajib diisi.
 - Audit trail kronologis untuk aktivitas penting; Operator dibatasi pada tiket miliknya.
 - Manajemen akun dan peran oleh Admin, pencarian global instan, ekspor CSV, dan halaman profil.
 - Data seed demonstrasi wilayah Jawa Barat, termasuk akun untuk ketiga peran.
@@ -180,10 +180,12 @@ energiflow/
 | Lihat aset | ✓ | ✓ | ✓ |
 | Tambah/edit/arsip aset | ✓ | — | — |
 | Buat tiket | ✓ | ✓ | — |
-| Ubah status tiket | ✓ | — | ✓ |
+| Ubah status tiket | ✓ | ✓* | ✓ |
 | Audit log | Global | Tiket sendiri | Global |
 | Kelola akun | ✓ | — | — |
 | Ekspor CSV | ✓ | — | ✓ |
+
+`*` Operator hanya dapat mengubah status tiket yang dibuatnya.
 
 ## API utama
 

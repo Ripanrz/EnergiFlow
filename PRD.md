@@ -18,10 +18,12 @@ EnergiFlow memusatkan pencatatan aset infrastruktur, pelaporan temuan lapangan, 
 | Lihat aset dan detail | ✓ | ✓ | ✓ |
 | Tambah/edit/arsip aset | ✓ | 403 | 403 |
 | Buat tiket inspeksi | ✓ | ✓ | 403 |
-| Ubah status tiket | ✓ | 403 | ✓ |
+| Ubah status tiket | ✓ | ✓* | ✓ |
 | Audit log | Global | Tiket sendiri | Global |
 | Kelola akun | ✓ | 403 | 403 |
 | Ekspor CSV / print | ✓ | 403 | ✓ |
+
+`*` Operator hanya dapat mengubah status tiket yang dibuatnya.
 
 ## 3. Modul fungsional
 
@@ -109,7 +111,8 @@ Entitas inti: `User`, `Asset`, `InspectionReport`, dan `AuditLog`. Relasi utama:
 
 - Pengguna tanpa sesi diarahkan ke `/login`.
 - Role selain Admin menerima 403 pada mutasi aset dan manajemen pengguna.
-- Auditor menerima 403 saat membuat tiket; Operator menerima 403 saat transisi status.
+- Auditor menerima 403 saat membuat tiket; semua role dapat mengubah status tiket sesuai cakupan aksesnya.
+- Operator hanya dapat mengubah status tiket yang dibuatnya, dan setiap transisi status menyimpan aktor, status asal/tujuan, catatan, serta waktu ke audit trail.
 - Operator tidak dapat membaca tiket milik pengguna lain melalui API detail.
 - Bukti foto tidak tersedia melalui URL publik tanpa sesi dan relasi tiket yang diotorisasi.
 - Transisi status yang tidak diizinkan ditolak oleh server; penutupan tanpa catatan ditolak.

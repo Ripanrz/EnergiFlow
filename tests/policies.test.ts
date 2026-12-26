@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canReadReport, canTransitionReport } from "../src/lib/policies";
+import { canReadReport, canTransitionReport, canUpdateReportStatus } from "../src/lib/policies";
 
 describe("report access policy", () => {
   it("limits operators to reports they created", () => {
@@ -7,6 +7,13 @@ describe("report access policy", () => {
     expect(canReadReport("OPERATOR", "user-a", "user-b")).toBe(false);
     expect(canReadReport("ADMIN", "admin", "user-b")).toBe(true);
     expect(canReadReport("AUDITOR", "auditor", "user-b")).toBe(true);
+  });
+
+  it("allows all roles to update reports they can access", () => {
+    expect(canUpdateReportStatus("ADMIN", "admin", "user-a")).toBe(true);
+    expect(canUpdateReportStatus("AUDITOR", "auditor", "user-a")).toBe(true);
+    expect(canUpdateReportStatus("OPERATOR", "user-a", "user-a")).toBe(true);
+    expect(canUpdateReportStatus("OPERATOR", "user-a", "user-b")).toBe(false);
   });
 });
 

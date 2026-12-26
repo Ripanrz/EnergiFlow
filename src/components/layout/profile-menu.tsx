@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, MoreHorizontal, Settings, UserRound } from "lucide-react";
 
 type User = { fullName: string; email: string; role: "ADMIN" | "OPERATOR" | "AUDITOR" };
 type ProfileMenuProps = { user: User; onLogout: () => Promise<void>; placement: "sidebar" | "topbar"; compact?: boolean };
@@ -20,15 +20,25 @@ export function ProfileMenu({ user, onLogout, placement, compact = false }: Prof
   return <div className={`relative ${isSidebar ? "w-full" : ""}`}>
     <button
       type="button"
-      aria-label="Menu profil"
       aria-haspopup="menu"
       aria-expanded={open}
+      title={isSidebar && compact ? `${user.fullName} · ${roleNames[user.role]}` : undefined}
+      aria-label={isSidebar && compact ? `Profil ${user.fullName}, ${roleNames[user.role]}` : "Menu profil"}
       onClick={() => setOpen(value => !value)}
       className={isSidebar
-        ? "mx-auto flex h-10 w-10 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        ? compact
+          ? "mx-auto flex h-10 w-10 items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          : "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-white/[.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         : "flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"}
     >
       <span className={`flex shrink-0 items-center justify-center rounded-full font-bold ${isSidebar ? "h-9 w-9 bg-slate-700 text-xs text-white" : "h-8 w-8 bg-sky-100 text-[10px] text-sky-700"}`}>{initials(user.fullName)}</span>
+      {isSidebar && !compact && <>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-xs font-semibold text-slate-100">{user.fullName}</span>
+          <span className="mt-0.5 truncate text-[10px] text-slate-400">{roleNames[user.role]}</span>
+        </span>
+        <MoreHorizontal size={17} className="shrink-0 text-slate-400"/>
+      </>}
       {!isSidebar && <><span className="hidden max-w-28 truncate text-xs font-semibold text-slate-700 sm:block">{user.fullName.split(" ")[0]}</span><ChevronDown size={14} className="text-slate-400"/></>}
     </button>
     {open && <>

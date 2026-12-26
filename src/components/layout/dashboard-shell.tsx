@@ -78,7 +78,7 @@ export function DashboardShell({ user, children }: { user: User; children: React
         </section>;
       })}
     </div>
-    <div className="mt-auto shrink-0 border-t border-white/10 p-4">
+    <div className="mt-auto shrink-0 border-t border-slate-800/80 p-3">
       <ProfileMenu user={user} onLogout={logout} placement="sidebar" compact={compact}/>
     </div>
   </>;

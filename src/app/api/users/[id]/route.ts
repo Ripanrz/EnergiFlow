@@ -9,6 +9,7 @@ export async function PATCH(request: NextRequest, ctx: Context) {
   const actor = await getCurrentUser();
   if (!actor) return jsonError("Silakan masuk terlebih dahulu.", 401);
   if (actor.role !== "ADMIN") return jsonError("Hanya Admin yang dapat mengelola pengguna.", 403);
+  const actorId = actor.id;
   const { id } = await ctx.params;
   if (id === actor.id) return jsonError("Admin tidak dapat mengubah status atau peran akunnya sendiri dari halaman ini.", 409);
   const parsed = userUpdateSchema.safeParse(await request.json().catch(() => null));
@@ -25,9 +26,9 @@ export async function PATCH(request: NextRequest, ctx: Context) {
       if (activeAdmins <= 1) return { error: "Minimal harus ada satu akun Admin aktif.", status: 409 as const };
     }
     const updated = await tx.user.update({ where: { id }, data: parsed.data, select: { id: true, fullName: true, email: true, role: true, isActive: true, createdAt: true } });
-    await tx.auditLog.create({ data: { actorId: actor.id, entityType: "USER", entityId: id, action: "USER_UPDATED", description: `Akun ${updated.email} diperbarui.` } });
+    await tx.auditLog.create({ data: { actorId, entityType: "USER", entityId: id, action: "USER_UPDATED", description: `Akun ${updated.email} diperbarui.` } });
     return { user: updated };
   });
-  if ("error" in result) return jsonError(result.error, result.status);
+  if ("error" in result && result.error) return jsonError(result.error, result.status);
   return NextResponse.json({ user: result.user });
 }
