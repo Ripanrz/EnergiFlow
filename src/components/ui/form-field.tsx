@@ -1,0 +1,2 @@
+import type { ReactNode } from "react";
+export function FormField({ label, children, hint, required }: { label: string; children: ReactNode; hint?: string; required?: boolean }) { return <label className="block space-y-1.5"><span className="text-xs font-semibold text-slate-700">{label}{required && <span className="ml-1 text-rose-500">*</span>}</span>{children}{hint && <span className="block text-[11px] text-slate-400">{hint}</span>}</label>; }

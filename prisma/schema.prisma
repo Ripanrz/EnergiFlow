@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String             @id @default(cuid())
+  fullName     String
+  email        String             @unique
+  passwordHash String
+  role         String               @default("OPERATOR")
+  isActive     Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  reports      InspectionReport[] @relation("ReportAuthor")
+  auditLogs    AuditLog[]
+
+  @@index([role, isActive])
+}
+
+model Asset {
+  id               String             @id @default(cuid())
+  code             String             @unique
+  name             String
+  type             String
+  location         String
+  region           String             @default("Jawa Barat")
+  serialNumber     String?
+  manufacturer     String?
+  capacity         String?
+  installedAt      DateTime?
+  status           String        @default("ACTIVE")
+  lastInspectionAt DateTime?
+  nextInspectionAt DateTime?
+  notes            String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  deletedAt        DateTime?
+  reports          InspectionReport[]
+
+  @@index([status, type])
+  @@index([region, location])
+  @@index([deletedAt])
+}
+
+model InspectionReport {
+  id             String       @id @default(cuid())
+  ticketCode     String       @unique
+  title          String
+  description    String
+  category       String
+  location       String
+  priority       String     @default("MEDIUM")
+  status         String @default("OPEN")
+  evidencePath   String?
+  resolutionNote String?
+  assetId        String?
+  createdById    String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  closedAt       DateTime?
+  asset          Asset?       @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  createdBy      User         @relation("ReportAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  auditLogs      AuditLog[]
+
+  @@index([status, priority, createdAt])
+  @@index([createdById, createdAt])
+  @@index([assetId])
+}
+
+model AuditLog {
+  id          String            @id @default(cuid())
+  actorId     String
+  reportId    String?
+  entityType  String
+  entityId    String
+  action      String
+  description String
+  metadata    String?
+  createdAt   DateTime          @default(now())
+  actor       User              @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  report      InspectionReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([reportId, createdAt])
+}

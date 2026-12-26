@@ -1,0 +1,15 @@
+node_modules
+.next
+coverage
+*.tsbuildinfo
+.vercel
+backend/target
+.env
+.env.*
+!.env.example
+storage/uploads/*
+!storage/uploads/.gitkeep
+*.log
+# Runtime SQLite database and WAL files
+data/*.db
+data/*.db-*
