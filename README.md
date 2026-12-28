@@ -1,7 +1,7 @@
 <div align="center">
 
 <h1>
-  <img src="public/energiflow-mark.svg" alt="EnergiFlow logo" width="48" height="48" align="absmiddle" />
+  <img src="public/energiflow-mark.svg" alt="EnergiFlow logo" width="48" height="48" align="middle" />
   &nbsp;EnergiFlow
 </h1>
 
@@ -22,7 +22,7 @@
 
 </div>
 
-> **Project status — Portfolio MVP:** EnergiFlow menyediakan alur inti manajemen aset dan inspeksi yang dapat dijalankan secara lokal. Proyek ini belum merupakan sistem operasional migas yang tersertifikasi. Sebelum penggunaan perusahaan, diperlukan security review, penetration test, hardening infrastruktur, backup/restore teruji, serta validasi SOP dan regulasi internal.
+> **Status — Portfolio MVP:** EnergiFlow menyediakan alur inti manajemen aset dan inspeksi yang dapat dijalankan secara lokal. Proyek ini bukan sistem operasional migas yang tersertifikasi. Sebelum digunakan di lingkungan perusahaan, diperlukan security review, penetration test, hardening infrastruktur, backup/restore teruji, serta validasi SOP dan regulasi internal.
 
 ## Dashboard preview
 
@@ -32,7 +32,7 @@
   <img src="docs/dashboard_energiflow_auditor_hsse.png" alt="EnergiFlow — Dashboard Auditor HSSE" width="100%" />
 </p>
 
-## Ringkasan
+## Tentang EnergiFlow
 
 EnergiFlow adalah aplikasi full-stack untuk membantu pengelolaan aset dan aktivitas inspeksi lapangan. Sistem menghubungkan data aset, laporan inspeksi, status tindak lanjut, bukti foto, dan histori aktivitas dalam satu portal dengan pembatasan akses berbasis peran.
 
@@ -41,19 +41,19 @@ EnergiFlow adalah aplikasi full-stack untuk membantu pengelolaan aset dan aktivi
 - **Field Inspection:** pencatatan temuan, kategori dan prioritas, relasi aset, serta bukti foto.
 - **Workflow Management:** alur tindak lanjut dari laporan dibuka hingga ditutup.
 - **Operational Auditability:** histori aktivitas kronologis, pencarian, dan ekspor laporan.
-- **Role-based Workspace:** tampilan dan data yang disesuaikan untuk Admin, Operator, dan Auditor.
+- **Role-based Workspace:** tampilan dan cakupan data untuk Admin, Operator, dan Auditor.
 
 ## Fitur utama
 
 ### Asset registry
 - Pencarian, filter, pagination, halaman detail, dan histori tiket per aset.
 - Pencatatan identitas teknis, lokasi, status, dan jadwal inspeksi.
-- Tambah dan edit aset oleh Admin; penghapusan dilakukan melalui mekanisme soft-delete/arsip.
+- Tambah dan edit aset oleh Admin; penghapusan menggunakan mekanisme soft-delete/arsip.
 
 ### Field inspection & workflow
 - Pembuatan tiket inspeksi dengan kategori, lokasi, prioritas, relasi aset, deskripsi temuan, serta unggah dan pratinjau foto.
-- Alur status: **OPEN → IN_REVIEW → RESOLVED → CLOSED**.
-- Status CLOSED bersifat final. Operator hanya dapat mengelola tiket dalam cakupan kepemilikannya; catatan penyelesaian wajib diisi ketika tiket ditutup.
+- Alur status: `OPEN → IN_REVIEW → RESOLVED → CLOSED`.
+- Status CLOSED bersifat final. Operator dibatasi pada tiket miliknya dan catatan penyelesaian wajib diisi ketika tiket ditutup.
 - Bukti inspeksi dilayani melalui endpoint aplikasi yang memeriksa hak akses pengguna.
 
 ### Dashboard & audit
@@ -73,7 +73,7 @@ EnergiFlow adalah aplikasi full-stack untuk membantu pengelolaan aset dan aktivi
 
 | Layer | Teknologi | Peran |
 |---|---|---|
-| Web framework | Next.js 15 App Router | Server-rendered web application dan route handlers |
+| Web framework | Next.js 15 App Router | Web application dan route handlers |
 | UI | React 19, TypeScript 5, Tailwind CSS 3.4 | Antarmuka responsif dan komponen aplikasi |
 | UI utilities | React Hook Form, Lucide React, Recharts, Sonner | Form, ikon, visualisasi, dan notifikasi |
 | Validation | Zod 4 | Validasi bersama di sisi client dan server |
@@ -104,17 +104,18 @@ EnergiFlow adalah aplikasi full-stack untuk membantu pengelolaan aset dan aktivi
 
 ### 1. Siapkan environment
 
-Salin file contoh environment menjadi .env, lalu isi AUTH_SECRET menggunakan secret acak minimal 32 karakter.
+Salin file contoh environment menjadi `.env`, lalu ganti `AUTH_SECRET` dengan secret acak minimal 32 karakter.
 
 **PowerShell (Windows):**
 ~~~powershell
 Copy-Item .env.example .env
 $bytes = New-Object byte[] 48
-[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-$env:AUTH_SECRET = [Convert]::ToBase64String($bytes)
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+$secret = [Convert]::ToBase64String($bytes)
 ~~~
 
-Salin nilai AUTH_SECRET yang dihasilkan ke dalam file .env.
+Masukkan nilai `$secret` ke variabel `AUTH_SECRET` di file `.env`.
 
 **Linux/macOS:**
 ~~~bash
@@ -122,7 +123,9 @@ cp .env.example .env
 openssl rand -base64 48
 ~~~
 
-Pastikan folder data/ tersedia. Folder tersebut disediakan melalui .gitkeep; SQLite akan membuat file database ketika proses Prisma dijalankan.
+Masukkan hasil perintah ke variabel `AUTH_SECRET` di file `.env`.
+
+Pastikan folder `data/` tersedia. Folder tersebut disediakan melalui `.gitkeep`; SQLite akan membuat file database ketika proses Prisma dijalankan.
 
 ### 2. Instal dependensi
 
@@ -156,7 +159,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 npm run dev
 ~~~
 
-Script setup menyiapkan .env dengan AUTH_SECRET acak, memasang dependensi, membuat database SQLite, dan mengisi data demonstrasi. Periksa kembali konfigurasi .env sebelum menjalankan aplikasi.
+Script setup menyiapkan `.env` dengan `AUTH_SECRET` acak, memasang dependensi, membuat database SQLite, dan mengisi data demonstrasi. Script menggunakan API kriptografi yang kompatibel dengan Windows PowerShell berbasis .NET Framework.
 
 ## Akun demonstrasi
 
@@ -174,15 +177,15 @@ Akun tersebut hanya untuk pengujian lokal. Ganti atau hapus akun serta password 
 
 | Perintah | Fungsi |
 |---|---|
-| npm run dev | Menjalankan development server |
-| npm run build | Generate Prisma Client dan build Next.js |
-| npm run start | Menjalankan build production |
-| npm run typecheck | Pemeriksaan TypeScript |
-| npm test | Menjalankan unit test Vitest |
-| npm run db:generate | Generate Prisma Client |
-| npm run db:seed | Menjalankan seed data demonstrasi |
-| npm run db:studio | Membuka Prisma Studio |
-| npm run rust:dev | Menjalankan Rust API sidecar dalam mode development |
+| `npm run dev` | Menjalankan development server |
+| `npm run build` | Generate Prisma Client dan build Next.js |
+| `npm run start` | Menjalankan build production |
+| `npm run typecheck` | Pemeriksaan TypeScript |
+| `npm test` | Menjalankan unit test Vitest |
+| `npm run db:generate` | Generate Prisma Client |
+| `npm run db:seed` | Menjalankan seed data demonstrasi |
+| `npm run db:studio` | Membuka Prisma Studio |
+| `npm run rust:dev` | Menjalankan Rust API sidecar dalam mode development |
 
 ## Rust API sidecar (opsional)
 
@@ -198,24 +201,24 @@ Endpoint yang tersedia:
 
 | Method | Endpoint | Keterangan |
 |---|---|---|
-| GET | http://127.0.0.1:8081/health | Health check |
-| GET | http://127.0.0.1:8081/api/v1/summary | Ringkasan agregat |
+| GET | `http://127.0.0.1:8081/health` | Health check |
+| GET | `http://127.0.0.1:8081/api/v1/summary` | Ringkasan agregat |
 
 Service mengikat loopback secara default. Jangan mengekspos sidecar secara langsung ke jaringan publik tanpa autentikasi, pembatasan akses, dan hardening tambahan.
 
 ## Cloud object storage (opsional)
 
-Untuk menyimpan bukti inspeksi di cloud, isi variabel berikut di .env:
+Untuk menyimpan bukti inspeksi di cloud, isi variabel berikut di `.env`:
 
-- S3_ENDPOINT
-- S3_REGION
-- S3_BUCKET
-- S3_ACCESS_KEY_ID
-- S3_SECRET_ACCESS_KEY
+- `S3_ENDPOINT`
+- `S3_REGION`
+- `S3_BUCKET`
+- `S3_ACCESS_KEY_ID`
+- `S3_SECRET_ACCESS_KEY`
 
-Endpoint harus kompatibel dengan S3, misalnya Cloudflare R2. Bucket sebaiknya private; akses file tetap melewati endpoint aplikasi yang memeriksa sesi dan kepemilikan tiket. Jika konfigurasi cloud tidak lengkap, aplikasi menggunakan storage/uploads sebagai penyimpanan lokal privat.
+Endpoint harus kompatibel dengan S3, misalnya Cloudflare R2. Bucket sebaiknya private; akses file tetap melewati endpoint aplikasi yang memeriksa sesi dan kepemilikan tiket. Jika konfigurasi cloud tidak lengkap, aplikasi menggunakan `storage/uploads` sebagai penyimpanan lokal privat.
 
-Untuk Cloudflare R2, gunakan endpoint https://<ACCOUNT_ID>.r2.cloudflarestorage.com, region auto, serta API token khusus bucket dengan hak minimum. Jangan menyimpan secret di frontend atau repository. Atur lifecycle, backup, ukuran file, dan retensi sesuai kebutuhan.
+Untuk Cloudflare R2, gunakan endpoint `https://ACCOUNT_ID.r2.cloudflarestorage.com`, region `auto`, serta API token khusus bucket dengan hak minimum. Jangan menyimpan secret di frontend atau repository. Atur lifecycle, backup, ukuran file, dan retensi sesuai kebutuhan.
 
 ## Struktur proyek
 
@@ -232,6 +235,8 @@ energiflow/
 ├── prisma/
 │   ├── schema.prisma
 │   └── seed.ts
+├── scripts/
+│   └── setup-windows.ps1
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/login/ dan register/
@@ -271,23 +276,23 @@ energiflow/
 
 | Method | Endpoint | Akses |
 |---|---|---|
-| POST | /api/auth/register | Publik; membuat akun OPERATOR |
-| POST | /api/auth/login | Publik |
-| POST | /api/auth/logout | Pengguna terautentikasi |
-| GET | /api/auth/me | Pengguna terautentikasi |
-| GET | /api/search?q=... | Pengguna terautentikasi; hasil mengikuti scope role |
-| GET, POST | /api/assets | Semua / Admin untuk mutasi |
-| GET, PATCH, DELETE | /api/assets/:id | Semua / Admin untuk mutasi |
-| GET, POST | /api/reports | Pengguna / Admin atau Operator untuk membuat |
-| GET, PATCH | /api/reports/:id | Scope tiket / Admin atau Auditor untuk transisi |
-| POST | /api/uploads | Admin atau Operator |
-| GET | /api/uploads/:filename | Pengguna yang berhak melihat bukti tiket |
-| GET | /api/dashboard | Semua; scope data mengikuti role |
-| GET, POST | /api/users | Admin |
-| PATCH | /api/users/:id | Admin |
-| PATCH | /api/profile | Pengguna terkait |
-| GET | /api/audit | Admin/Auditor global; Operator scope tiket sendiri |
-| GET | /api/exports?type=reports%7Cassets | Admin/Auditor |
+| POST | `/api/auth/register` | Publik; membuat akun OPERATOR |
+| POST | `/api/auth/login` | Publik |
+| POST | `/api/auth/logout` | Pengguna terautentikasi |
+| GET | `/api/auth/me` | Pengguna terautentikasi |
+| GET | `/api/search?q=...` | Pengguna terautentikasi; hasil mengikuti scope role |
+| GET, POST | `/api/assets` | Semua / Admin untuk mutasi |
+| GET, PATCH, DELETE | `/api/assets/:id` | Semua / Admin untuk mutasi |
+| GET, POST | `/api/reports` | Pengguna / Admin atau Operator untuk membuat |
+| GET, PATCH | `/api/reports/:id` | Scope tiket / Admin atau Auditor untuk transisi |
+| POST | `/api/uploads` | Admin atau Operator |
+| GET | `/api/uploads/:filename` | Pengguna yang berhak melihat bukti tiket |
+| GET | `/api/dashboard` | Semua; scope data mengikuti role |
+| GET, POST | `/api/users` | Admin |
+| PATCH | `/api/users/:id` | Admin |
+| PATCH | `/api/profile` | Pengguna terkait |
+| GET | `/api/audit` | Admin/Auditor global; Operator scope tiket sendiri |
+| GET | `/api/exports?type=reports%7Cassets` | Admin/Auditor |
 
 ## Model data inti
 
@@ -318,4 +323,4 @@ EnergiFlow merupakan basis MVP untuk demonstrasi dan pengembangan portofolio, bu
 
 ## Lisensi
 
-Kode disediakan untuk demonstrasi dan pengembangan portofolio. Lihat file LICENSE untuk ketentuan penggunaan.
+Kode disediakan untuk demonstrasi dan pengembangan portofolio. Lihat file `LICENSE` untuk ketentuan penggunaan.
