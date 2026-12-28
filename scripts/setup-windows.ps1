@@ -6,7 +6,15 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { throw 'npm tidak dit
 
 if (-not (Test-Path '.env')) {
   Copy-Item '.env.example' '.env'
-  $secret = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+  $randomBytes = New-Object byte[] 48
+  $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+  try {
+    $rng.GetBytes($randomBytes)
+  }
+  finally {
+    $rng.Dispose()
+  }
+  $secret = [Convert]::ToBase64String($randomBytes)
   $envText = Get-Content '.env' -Raw
   $envText = $envText -replace 'replace-with-random-secret-at-least-32-characters-long', $secret
   Set-Content '.env' $envText -NoNewline
